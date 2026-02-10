@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Be My Valentine 💘</title>
+
+<style>
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Comic Sans MS', cursive;
+}
+
+body {
+  position: fixed;
+  inset: 0;
+
+  background:
+    linear-gradient(rgba(255,214,224,0.85), rgba(255,214,224,0.85)),
+    url("IMG_4988.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* CARD */
+.card {
+  background: rgba(255,255,255,0.85);
+  border-radius: 24px;
+  padding: 28px 22px;
+  text-align: center;
+  width: 90%;
+  max-width: 360px;
+  position: relative;
+  z-index: 10;
+}
+
+h1 {
+  color: #ff4d6d;
+  font-size: 26px;
+  margin-bottom: 20px;
+}
+
+.buttons {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+button {
+  border: none;
+  border-radius: 14px;
+  padding: 14px 22px;
+  font-size: 18px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+#yesBtn {
+  background: #ff4d6d;
+  color: white;
+  font-size: 20px;
+}
+
+#noBtn {
+  background: #444;
+  color: white;
+}
+
+#message {
+  display: none;
+  font-size: 28px;
+  color: #ff4d6d;
+  margin-top: 18px;
+}
+
+/* SECRET MESSAGE */
+#secret {
+  display: none;
+  font-size: 24px;
+  color: #ff4d6d;
+  margin-top: 14px;
+}
+
+/* DECOR */
+.decor {
+  position: absolute;
+  z-index: 3;
+}
+
+.flower {
+  font-size: 54px;
+}
+
+.chocolate {
+  font-size: 52px;
+  cursor: pointer;
+  z-index: 4;
+  transition: transform 0.15s ease;
+}
+
+.chocolate:active {
+  transform: scale(0.85);
+}
+
+/* GIFS */
+.gif {
+  position: absolute;
+  width: 140px;
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* HEART CONFETTI */
+.heart {
+  position: absolute;
+  font-size: 22px;
+  animation: fall 4s linear forwards;
+}
+
+@keyframes fall {
+  from { transform: translateY(-30px); opacity: 1; }
+  to { transform: translateY(100vh); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="card">
+  <h1 id="question">Will you be my Valentine?</h1>
+
+  <div class="buttons">
+    <button id="yesBtn">YES</button>
+    <button id="noBtn">NO</button>
+  </div>
+
+  <div id="message">i love u so much 💕</div>
+  <div id="secret">you’re stuck with me forever 💘</div>
+</div>
+
+<script>
+const noTexts = [
+  "are you sure?",
+  "sooo you hate me??",
+  "the flurk???",
+  "comeeee onnn",
+  "baby pleaseeee"
+];
+
+let yesScale = 1;
+let noScale = 1;
+let noIndex = 0;
+let chocolateTaps = 0;
+
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const card = document.getElementById("card");
+const message = document.getElementById("message");
+const question = document.getElementById("question");
+const secret = document.getElementById("secret");
+
+/* NO button logic */
+noBtn.addEventListener("click", () => {
+  yesScale += 0.18;
+  noScale -= 0.12;
+
+  yesBtn.style.transform = `scale(${yesScale})`;
+  noBtn.style.transform = `scale(${Math.max(noScale, 0.4)})`;
+
+  noBtn.textContent = noTexts[noIndex % noTexts.length];
+  noIndex++;
+});
+
+/* NO runs away (NO screen jump) */
+function moveNo() {
+  const x = Math.random() * 200 - 100;
+  const y = Math.random() * 200 - 100;
+  noBtn.style.transform = `translate(${x}px, ${y}px) scale(${Math.max(noScale, 0.4)})`;
+}
+
+noBtn.addEventListener("touchstart", moveNo);
+noBtn.addEventListener("mouseenter", moveNo);
+
+/* YES click */
+yesBtn.addEventListener("click", () => {
+  question.style.display = "none";
+  document.querySelector(".buttons").style.display = "none";
+  message.style.display = "block";
+
+  spawnFlowers();
+  spawnChocolates();
+  hearts();
+});
+
+/* FLOWERS */
+function spawnFlowers() {
+  const types = ["🌸", "🌺"];
+  for (let i = 0; i < 12; i++) {
+    const f = document.createElement("div");
+    f.className = "decor flower";
+    f.textContent = types[Math.floor(Math.random() * types.length)];
+    f.style.left = Math.random() * 90 + "vw";
+    f.style.top = Math.random() * 90 + "vh";
+    document.body.appendChild(f);
+  }
+}
+
+/* CHOCOLATES */
+function spawnChocolates() {
+  for (let i = 0; i < 8; i++) {
+    const c = document.createElement("div");
+    c.className = "decor chocolate";
+    c.textContent = "🍫";
+    c.style.left = Math.random() * 85 + "vw";
+    c.style.top = Math.random() * 85 + "vh";
+
+    c.addEventListener("click", (e) => {
+      chocolateTaps++;
+      popGif(e.clientX, e.clientY);
+
+      if (chocolateTaps === 10) {
+        secret.style.display = "block";
+        hearts();
+      }
+    });
+
+    document.body.appendChild(c);
+  }
+}
+
+/* LOCAL GIFS */
+const gifs = [
+  "bluey.gif",
+  "george.gif",
+  "ladytramp.gif"
+];
+
+function popGif(x, y) {
+  const rect = card.getBoundingClientRect();
+
+  if (x > rect.left && x < rect.right && y > rect.top && y < rect.bottom) return;
+
+  const g = document.createElement("img");
+  g.className = "gif";
+  g.src = gifs[Math.floor(Math.random() * gifs.length)];
+
+  g.style.left = Math.min(x, window.innerWidth - 150) + "px";
+  g.style.top = Math.min(y, window.innerHeight - 150) + "px";
+
+  document.body.appendChild(g);
+  setTimeout(() => g.remove(), 3000);
+}
+
+/* HEARTS */
+function hearts() {
+  for (let i = 0; i < 25; i++) {
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.textContent = "💖";
+    h.style.left = Math.random() * 100 + "vw";
+    h.style.animationDelay = Math.random() * 2 + "s";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 4000);
+  }
+}
+</script>
+
+</body>
+</html>
